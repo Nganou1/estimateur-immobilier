@@ -1,4 +1,5 @@
 """Estimateur immobilier des Yvelines. Lancer avec : streamlit run app.py"""
+import sys
 import uuid
 from datetime import date
 from pathlib import Path
@@ -6,13 +7,21 @@ from pathlib import Path
 import joblib
 import streamlit as st
 
-from estimateur import usage
-from estimateur.donnees import SURFACE_MAX, SURFACE_MIN
-from estimateur.dpe import CLASSES
-from estimateur.geocodage import GeocodageIndisponible, chercher_adresse
-from estimateur.modele import estimer
-
 RACINE = Path(__file__).parent
+# L'hébergeur garde les modules en mémoire quand le dépôt est mis à jour : on les recharge dès que leur code change,
+# sinon la nouvelle interface appelle l'ancien modèle.
+empreinte = max(f.stat().st_mtime_ns for f in (RACINE / "estimateur").glob("*.py"))
+if getattr(sys, "_estimateur_empreinte", None) != empreinte:
+    for nom in [n for n in sys.modules if n.split(".")[0] == "estimateur"]:
+        del sys.modules[nom]
+    sys._estimateur_empreinte = empreinte
+
+from estimateur import usage  # noqa: E402
+from estimateur.donnees import SURFACE_MAX, SURFACE_MIN  # noqa: E402
+from estimateur.dpe import CLASSES  # noqa: E402
+from estimateur.geocodage import GeocodageIndisponible, chercher_adresse  # noqa: E402
+from estimateur.modele import estimer  # noqa: E402
+
 MODELE = RACINE / "modele" / "estimateur.joblib"
 if not MODELE.exists():  # pas encore de vrai modèle : version de démonstration, signalée par un bandeau rouge
     MODELE = RACINE / "modele_demo" / "estimateur.joblib"

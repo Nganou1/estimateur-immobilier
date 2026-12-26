@@ -17,7 +17,9 @@ def lire_dvf(chemins) -> pd.DataFrame:
     """Lit un ou plusieurs fichiers DVF géolocalisés (un par année)."""
     morceaux = []
     for i, chemin in enumerate(chemins):
-        d = pd.read_csv(Path(chemin), usecols=COLONNES, low_memory=False,
+        with open(chemin, "rb") as f:  # reconnu à son contenu : l'extension .gz se perd souvent au téléchargement
+            compression = "gzip" if f.read(2) == b"\x1f\x8b" else None
+        d = pd.read_csv(Path(chemin), usecols=COLONNES, low_memory=False, compression=compression,
                         dtype={"code_commune": str, "lot1_numero": str, "id_mutation": str})
         d["id_mutation"] = f"{i}-" + d["id_mutation"]  # numérotation propre à chaque fichier
         morceaux.append(d)

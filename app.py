@@ -21,7 +21,7 @@ NIVEAUX = {
     "elevee": ("Fiabilité élevée", "#0B6E5F", "Ce type de bien fait partie de ceux que le modèle estime le mieux."),
     "moyenne": ("Fiabilité moyenne", "#A85B00", "Prenez la fourchette comme repère plutôt que le prix seul."),
     "expert": ("À faire vérifier par un expert", "#B3261E",
-               "Bien atypique ou secteur avec peu de ventes : demandez une expertise avant toute décision."),
+               "Les ventes comparables sont trop rares ou trop différentes entre elles : demandez une expertise avant toute décision."),
 }
 
 st.set_page_config(page_title="Estimateur immobilier des Yvelines", page_icon="🏠", layout="centered")

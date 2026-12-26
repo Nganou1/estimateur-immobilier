@@ -1,0 +1,79 @@
+{
+  "demo": false,
+  "ventes": 33748,
+  "du": "2024-01-02",
+  "au": "2026-06-30",
+  "dernier_mois": 78,
+  "entraine_le": "2026-12-26",
+  "scikit_learn": "1.9.1",
+  "python": "3.13.18",
+  "entonnoir": {
+    "mutations de type vente": 44663,
+    "ventes d'un seul logement": 34665,
+    "avec prix et coordonnées": 34119,
+    "après retrait des valeurs aberrantes": 33748
+  },
+  "evaluation": {
+    "ventes_apprentissage": 30286,
+    "ventes_test": 3462,
+    "test_du": "2026-04-01",
+    "test_au": "2026-06-30",
+    "reference_mediane_commune": {
+      "erreur_mediane": 0.15765463413351277,
+      "a_10pct": 0.33766608896591566,
+      "a_20pct": 0.598209127671866
+    },
+    "modes": {
+      "adresse": {
+        "erreur_mediane": 0.12189139522774078,
+        "a_10pct": 0.42114384748700173,
+        "a_20pct": 0.7079722703639515,
+        "couverture": 0.8096476025418833,
+        "largeur_mediane": 0.5438100862329047,
+        "par_type": {
+          "appartement": 0.11486292490630864,
+          "maison": 0.13301511478922542
+        },
+        "par_niveau": {
+          "elevee": {
+            "part": 0.37666088965915656,
+            "erreur_mediane": 0.10045595117464132
+          },
+          "moyenne": {
+            "part": 0.378682842287695,
+            "erreur_mediane": 0.124812530104648
+          },
+          "expert": {
+            "part": 0.24465626805314847,
+            "erreur_mediane": 0.16769462095483353
+          }
+        }
+      },
+      "commune": {
+        "erreur_mediane": 0.13481452653130305,
+        "a_10pct": 0.38388214904679374,
+        "a_20pct": 0.6735990756787984,
+        "couverture": 0.8154246100519931,
+        "largeur_mediane": 0.581574918560804,
+        "par_type": {
+          "appartement": 0.1391232076609538,
+          "maison": 0.1287553785883588
+        },
+        "par_niveau": {
+          "elevee": {
+            "part": 0.4038128249566724,
+            "erreur_mediane": 0.11176042290772228
+          },
+          "moyenne": {
+            "part": 0.34459849797804737,
+            "erreur_mediane": 0.14374059646410603
+          },
+          "expert": {
+            "part": 0.2515886770652802,
+            "erreur_mediane": 0.18037422413028306
+          }
+        }
+      }
+    }
+  }
+}

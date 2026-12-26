@@ -23,7 +23,9 @@ COUVERTURE_CIBLE = 0.80
 
 
 def _gb(iterations=800, **options):
-    return HistGradientBoostingRegressor(max_iter=iterations, learning_rate=0.05, random_state=SEED, **options)
+    # sans arrêt anticipé : scikit-learn l'active seul au-delà de 10 000 lignes, ce qui changerait le modèle selon la taille
+    return HistGradientBoostingRegressor(max_iter=iterations, learning_rate=0.05, random_state=SEED,
+                                         early_stopping=False, **options)
 
 
 # ---------------------------------------------------------------- table des communes
@@ -32,7 +34,7 @@ def table_communes(ventes: pd.DataFrame) -> pd.DataFrame:
     recentes = ventes[ventes["date"] > ventes["date"].max() - pd.DateOffset(months=12)]
     lignes = []
     for code, g in ventes.groupby("code_commune"):
-        ligne = {"code_commune": code, "nom_commune": g["nom_commune"].iloc[-1]}
+        ligne = {"code_commune": code, "nom_commune": g["nom_commune"].mode().iloc[0]}
         # centre arrondi : au kilomètre près quand il y a peu de ventes, à 100 m près sinon
         decimales = 2 if len(g) < VENTES_MIN_AFFICHAGE else 3
         ligne["longitude"] = round(g["longitude"].median(), decimales)

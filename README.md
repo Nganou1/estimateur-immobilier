@@ -10,8 +10,21 @@ valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.
 
 **Pour qui.** Particuliers, conseillers bancaires, agents immobiliers pour une première estimation.
 
-**Le résultat.** _À compléter avec les chiffres affichés par `scripts/entrainer.py` sur les vraies ventes, puis avec
-l'usage réel._
+**Le résultat.** Un modèle entraîné sur 33 748 ventes réelles, de janvier 2024 à juin 2026, et testé sur les 3 462 ventes
+d'avril à juin 2026, qu'il n'avait jamais vues :
+
+| | Avec l'adresse | Commune seule | Règle simple (médiane de la commune × surface) |
+| --- | --- | --- | --- |
+| Erreur médiane | **12,2 %** | 13,5 % | 15,8 % |
+| Biens estimés à ±20 % | 71 % | 67 % | 60 % |
+| Vrai prix dans la fourchette (cible : 80 %) | 81 % | 82 % | – |
+
+Le niveau de fiabilité fait bien le tri (mode adresse) : 10,0 % d'erreur médiane quand il est élevé, 12,5 % quand il est
+moyen, 16,8 % quand l'application renvoie vers un expert (24 % des biens).
+
+_Chiffres d'usage à ajouter après la mise en ligne._
+
+![Aperçu de l'application](docs/apercu.png)
 
 ## Décisions de conception
 
@@ -33,11 +46,15 @@ pip install -r requirements.txt
 
 ## Données
 
-Demandes de valeurs foncières géolocalisées (DGFiP, Etalab, Licence Ouverte), département 78, un fichier par année :
+[Demandes de valeurs foncières géolocalisées](https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees)
+(DGFiP, Etalab, Licence Ouverte), département 78 :
 
-`https://files.data.gouv.fr/geo-dvf/latest/csv/ANNÉE/departements/78.csv.gz`
+- 2024 et 2025 : `https://files.data.gouv.fr/geo-dvf/latest/csv/ANNÉE/departements/78.csv.gz`
+- premier semestre 2026 :
+  [export filtré sur le département 78](https://tabular-api.data.gouv.fr/api/resources/4fa87df4-ac08-447f-8460-2daed16c2cfb/data/csv/?code_departement__exact=78)
 
-Placer les fichiers dans `data/dvf/` en les renommant par année : `78_2024.csv.gz`, `78_2025.csv.gz`, `78_2026.csv.gz`.
+Placer les fichiers dans `data/dvf/`, un par année (par exemple `78_2024.csv.gz`). Les données sont mises à jour en avril
+et en octobre : il suffit d'ajouter le nouveau fichier et de relancer l'entraînement.
 
 ## Utilisation
 

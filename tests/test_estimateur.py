@@ -9,7 +9,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(RACINE), str(RACINE / "scripts")]
 from donnees_demo import fabriquer  # noqa: E402
 from estimateur import geocodage, usage  # noqa: E402
-from estimateur.donnees import une_ligne_par_vente  # noqa: E402
+from estimateur.donnees import lire_dvf, une_ligne_par_vente  # noqa: E402
 from estimateur.modele import MODES, entrainer, estimer, evaluer, table_communes  # noqa: E402
 from estimateur.donnees import numero_mois  # noqa: E402
 
@@ -47,6 +47,14 @@ def test_ventes_ecartees():
         {"id_mutation": "euro", "valeur_fonciere": 1.0}, {"id_mutation": "gps", "longitude": np.nan},
         {"id_mutation": "ok"}))
     assert list(df.index) == ["ok"]
+
+
+def test_fichier_compresse_sans_extension_gz(tmp_path):
+    d = _lignes({})
+    d.to_csv(tmp_path / "a.csv", index=False, compression="gzip")
+    d.to_csv(tmp_path / "b.csv", index=False)
+    lu = lire_dvf([tmp_path / "a.csv", tmp_path / "b.csv"])
+    assert lu["id_mutation"].nunique() == 2  # deux années peuvent réutiliser le même identifiant
 
 
 def test_dependance_detectee():

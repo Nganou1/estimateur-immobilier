@@ -3,7 +3,9 @@
 Une application web qui estime le prix d'un logement en 30 secondes, avec une fourchette et un avis sur la confiance à
 lui accorder.
 
-> **Démo en ligne :** https://estimateur-yvelines.streamlit.app/ · **Vidéo :** _à ajouter_
+> **Démo en ligne :** https://estimateur-yvelines.streamlit.app/ · **Vidéo commentée (1 min 47) :** [docs/demo.mp4](docs/demo.mp4)
+
+[![Démonstration : une estimation fiable, puis un bien à faire vérifier par un expert](docs/apercu.gif)](docs/demo.mp4)
 
 **Le problème.** Un prix estimé, seul, ne dit pas s'il est fiable. Un conseiller bancaire qui
 valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.
@@ -24,8 +26,6 @@ Le niveau de fiabilité fait bien le tri (mode adresse) : 9,1 % d'erreur médian
 moyen, 15,4 % quand l'application renvoie vers un expert (23 % des biens).
 
 _Chiffres d'usage à ajouter après la mise en ligne._
-
-![Aperçu de l'application](docs/apercu.png)
 
 ## Décisions de conception
 

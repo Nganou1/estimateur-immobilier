@@ -133,9 +133,10 @@ with onglet_estimer:
 <div>{conseil}</div></div>""", unsafe_allow_html=True)
         if r["prix_m2_commune"]:
             ecart = r["prix_m2"] / r["prix_m2_commune"] - 1
-            sens = "au-dessus" if ecart > 0 else "en dessous"
+            position = ("au même niveau" if abs(ecart) < 0.01
+                        else f"{abs(ecart):.0%} {'au-dessus' if ecart > 0 else 'en dessous'}")
             st.write(f"**Repère local :** prix médian de {euros(r['prix_m2_commune'], 10)} par m² dans la commune pour "
-                     f"ce type de bien sur les 12 derniers mois de données. Cette estimation est {abs(ecart):.0%} {sens}."
+                     f"ce type de bien sur les 12 derniers mois de données. Cette estimation est {position}."
                      .replace("%", "\u00a0%"))
         else:
             st.write("**Repère local :** trop peu de ventes récentes de ce type dans la commune pour donner un prix médian.")

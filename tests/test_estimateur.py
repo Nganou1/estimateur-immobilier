@@ -8,7 +8,7 @@ import pytest
 RACINE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(RACINE), str(RACINE / "scripts")]
 from donnees_demo import fabriquer  # noqa: E402
-from estimateur import geocodage, usage  # noqa: E402
+from estimateur import geocodage, usage, voisinage  # noqa: E402
 from estimateur.donnees import lire_dvf, une_ligne_par_vente  # noqa: E402
 from estimateur.modele import MODES, entrainer, estimer, evaluer, table_communes  # noqa: E402
 from estimateur.donnees import numero_mois  # noqa: E402
@@ -22,7 +22,7 @@ def ventes():
 @pytest.fixture(scope="session")
 def paquet(ventes):
     communes = table_communes(ventes)
-    return {"communes": communes, "modeles": {m: entrainer(ventes, communes, m, 3) for m in MODES},
+    return {"communes": communes, "carte": voisinage.construire_carte(ventes), "modeles": {m: entrainer(ventes, communes, m, 3) for m in MODES},
             "infos": {"dernier_mois": int(numero_mois(ventes["date"]).max())}}
 
 
@@ -86,6 +86,21 @@ def test_peu_de_ventes_envoie_chez_un_expert(paquet):
 def test_saisies_refusees(paquet, champs):
     with pytest.raises(ValueError):
         estimer(paquet, maison=False, pieces=2, **champs)
+
+
+def test_carte_identique_au_calcul_direct(ventes):
+    direct = voisinage.depuis_ventes(ventes, ventes)
+    carte = voisinage.depuis_carte(voisinage.construire_carte(ventes), ventes)
+    np.testing.assert_allclose(carte, direct, atol=1e-5)
+
+
+def test_une_vente_ne_voit_pas_son_propre_prix(ventes):
+    truquee = ventes.copy()
+    qui = truquee.index[0]
+    truquee.loc[qui, "prix_m2"] = 1e9
+    a = voisinage.depuis_ventes(ventes, ventes.loc[[qui]], exclure_soi=True)
+    b = voisinage.depuis_ventes(truquee, truquee.loc[[qui]], exclure_soi=True)
+    np.testing.assert_allclose(a, b)
 
 
 def test_evaluation_sur_le_futur(ventes):

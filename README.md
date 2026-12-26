@@ -3,7 +3,7 @@
 Une application web qui estime le prix d'un logement en 30 secondes, avec une fourchette et un avis sur la confiance à
 lui accorder.
 
-> **Démo en ligne :** _lien à ajouter après la mise en ligne_ · **Vidéo :** _à ajouter_
+> **Démo en ligne :** https://estimateur-immobilier-sefmzjdjxmv3png87tgnuk.streamlit.app/ · **Vidéo :** _à ajouter_
 
 **Le problème.** Les estimateurs en ligne donnent un chiffre sans dire s'il est fiable. Un conseiller bancaire qui
 valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.
@@ -13,14 +13,15 @@ valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.
 **Le résultat.** Un modèle entraîné sur 33 748 ventes réelles, de janvier 2024 à juin 2026, et testé sur les 3 462 ventes
 d'avril à juin 2026, qu'il n'avait jamais vues :
 
-| | Avec l'adresse | Commune seule | Règle simple (médiane de la commune × surface) |
+| | Avec l'adresse | Commune seule | Sans modèle (médiane de la commune × surface) |
 | --- | --- | --- | --- |
-| Erreur médiane | **12,2 %** | 13,5 % | 15,8 % |
-| Biens estimés à ±20 % | 71 % | 67 % | 60 % |
-| Vrai prix dans la fourchette (cible : 80 %) | 81 % | 82 % | – |
+| Erreur médiane | **11,2 %** | 12,8 % | 15,8 % |
+| Biens estimés à ±10 % | 46 % | 40 % | 34 % |
+| Biens estimés à ±20 % | 73 % | 67 % | 60 % |
+| Vrai prix dans la fourchette (cible : 80 %) | 80 % | 82 % | – |
 
-Le niveau de fiabilité fait bien le tri (mode adresse) : 10,0 % d'erreur médiane quand il est élevé, 12,5 % quand il est
-moyen, 16,8 % quand l'application renvoie vers un expert (24 % des biens).
+Le niveau de fiabilité fait bien le tri (mode adresse) : 9,1 % d'erreur médiane quand il est élevé, 12,4 % quand il est
+moyen, 15,4 % quand l'application renvoie vers un expert (23 % des biens).
 
 _Chiffres d'usage à ajouter après la mise en ligne._
 
@@ -35,6 +36,21 @@ _Chiffres d'usage à ajouter après la mise en ligne._
 | Un niveau « à faire vérifier par un expert » | Dire quand l'estimation n'est pas sûre est plus utile qu'un faux chiffre précis. |
 | Test sur les derniers mois, jamais au hasard | En production, on estime demain avec les ventes d'hier. |
 | Aucun prix de commune affiché sous 10 ventes | Une vente individuelle ne doit pas pouvoir être reconnue. |
+
+## Comment l'erreur a été réduite
+
+La première version faisait 12,2 % d'erreur médiane avec l'adresse, la version actuelle fait 11,2 % sur les mêmes ventes.
+Les choix ont été faits sur un trimestre à part (janvier à mars 2026), pour ne pas régler le modèle sur les ventes du test :
+
+| Essai | Erreur médiane, janvier à mars 2026 |
+| --- | --- |
+| Première version | 13,2 % |
+| Erreur absolue au lieu de quadratique : les ventes atypiques pèsent moins | 12,5 % |
+| + prix des ventes voisines, sur une grille de 100 m | 11,6 % |
+| Forêts aléatoires, moyennes de plusieurs modèles | 11,5 à 11,9 % : pas de gain net, non retenus |
+
+Changer d'algorithme n'apporte plus rien : ce qui manque est dans les données (état, étage, DPE, année de construction).
+La prochaine piste est donc de croiser les ventes avec les diagnostics énergétiques de l'ADEME.
 
 ## Installation
 
@@ -72,10 +88,12 @@ affiche alors un bandeau rouge, car les prix sont inventés.
 - `app.py` : l'interface Streamlit
 - `estimateur/donnees.py` : du fichier brut à une ligne par vente
 - `estimateur/modele.py` : prix, fourchette, fiabilité, évaluation
+- `estimateur/voisinage.py` : prix des ventes voisines, regroupées par 15 au moins
 - `estimateur/geocodage.py` : adresse vers coordonnées (service public de l'IGN)
 - `estimateur/usage.py` : compteur d'estimations, sans donnée personnelle
 
-Les ventes brutes ne sont pas publiées : le dépôt ne contient que le modèle et des moyennes par commune.
+Les ventes brutes ne sont pas publiées : le dépôt ne contient que le modèle, des moyennes par commune et des
+moyennes de quartier qui combinent chacune au moins 15 ventes.
 
 ## Limites
 

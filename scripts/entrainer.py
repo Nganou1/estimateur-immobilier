@@ -17,6 +17,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 from estimateur.donnees import lire_dvf, numero_mois, une_ligne_par_vente  # noqa: E402
 from estimateur.modele import MODES, entrainer, evaluer, table_communes  # noqa: E402
+from estimateur.voisinage import construire_carte  # noqa: E402
 
 
 def main():
@@ -51,7 +52,8 @@ def main():
 
     sortie = RACINE / ("modele_demo" if a.demo else "modele")
     sortie.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"modeles": modeles, "communes": communes, "infos": infos}, sortie / "estimateur.joblib", compress=3)
+    joblib.dump({"modeles": modeles, "communes": communes, "carte": construire_carte(ventes), "infos": infos},
+                sortie / "estimateur.joblib", compress=3)
     (sortie / "infos.json").write_text(json.dumps(infos, ensure_ascii=False, indent=2), encoding="utf-8")
     taille = (sortie / "estimateur.joblib").stat().st_size / 1e6
     print(f"Modèle enregistré : {sortie / 'estimateur.joblib'} ({taille:.1f} Mo)")

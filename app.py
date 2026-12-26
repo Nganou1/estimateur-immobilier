@@ -55,6 +55,10 @@ def jour(iso):
     return f"{MOIS[d.month - 1]} {d.year}"
 
 
+def depuis(iso):
+    return ("d'" if jour(iso)[0] in "ao" else "de ") + jour(iso)
+
+
 if not MODELE.exists():
     st.error("Le modèle n'est pas encore entraîné. Lancez `python scripts/entrainer.py`, puis rechargez la page.")
     st.stop()
@@ -145,25 +149,28 @@ with onglet_methode:
     nb = lambda n: f"{n:,}".replace(",", "\u202f")
     st.markdown(f"""
 #### Les données
-{nb(infos['ventes'])} ventes de logements dans les Yvelines, de {jour(infos['du'])} à {jour(infos['au'])}, issues des
+{nb(infos['ventes'])} ventes de logements dans les Yvelines, {depuis(infos['du'])} à {jour(infos['au'])}, issues des
 Demandes de valeurs foncières (DGFiP, version géolocalisée d'Etalab, Licence Ouverte). Les ventes de plusieurs biens
 à la fois et les logements neufs sont écartés.
 
 #### La méthode
 1. Un modèle (*gradient boosting*) apprend le prix au m² selon le lieu, la surface, les pièces, le terrain et la date.
+   Avec l'adresse, il s'appuie aussi sur le prix des ventes les plus proches, toujours regroupées par 15 au moins.
 2. Deux autres modèles donnent le bas et le haut de la fourchette, corrigés sur des ventes récentes.
 3. Un dernier modèle apprend dans quels cas le premier se trompe : c'est le niveau de fiabilité.
 
 #### L'erreur mesurée
-Testé sur {nb(ev['ventes_test'])} ventes de {jour(ev['test_du'])} à {jour(ev['test_au'])}, que le modèle n'avait jamais vues.
+Testé sur {nb(ev['ventes_test'])} ventes {depuis(ev['test_du'])} à {jour(ev['test_au'])}, que le modèle n'avait jamais vues.
 """)
+    ref = ev["reference_mediane_commune"]
     st.table({"": ["Erreur médiane", "Biens estimés à ±10 %", "Biens estimés à ±20 %", "Vrai prix dans la fourchette"],
               "Avec l'adresse": [pct(adr[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "couverture")],
-              "Commune seule": [pct(com[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "couverture")]})
+              "Commune seule": [pct(com[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "couverture")],
+              "Sans modèle*": [pct(ref[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct")] + ["–"]})
+    st.caption("\\* À titre de comparaison : prix médian au m² de la commune multiplié par la surface, sans ce modèle. "
+               f"Une erreur médiane de {pct(adr['erreur_mediane'])} signifie qu'une estimation sur deux est à moins de "
+               f"{pct(adr['erreur_mediane'])} du vrai prix.")
     st.markdown(f"""
-La règle simple « prix médian de la commune × surface » se trompe de
-{pct(ev['reference_mediane_commune']['erreur_mediane'])} en médiane sur les mêmes ventes.
-
 #### Les limites
 - L'état du bien, l'étage, le DPE, la vue et les travaux ne figurent pas dans les données : ils expliquent une bonne
   partie de l'erreur.

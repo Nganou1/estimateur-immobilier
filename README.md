@@ -3,9 +3,9 @@
 Une application web qui estime le prix d'un logement en 30 secondes, avec une fourchette et un avis sur la confiance à
 lui accorder.
 
-> **Démo en ligne :** https://estimateur-immobilier-sefmzjdjxmv3png87tgnuk.streamlit.app/ · **Vidéo :** _à ajouter_
+> **Démo en ligne :** https://estimateur-yvelines.streamlit.app/ · **Vidéo :** _à ajouter_
 
-**Le problème.** Les estimateurs en ligne donnent un chiffre sans dire s'il est fiable. Un conseiller bancaire qui
+**Le problème.** Un prix estimé, seul, ne dit pas s'il est fiable. Un conseiller bancaire qui
 valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.
 
 **Pour qui.** Particuliers, conseillers bancaires, agents immobiliers pour une première estimation.

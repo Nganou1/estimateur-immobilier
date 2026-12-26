@@ -13,18 +13,22 @@
     "avec prix et coordonnées": 34119,
     "après retrait des valeurs aberrantes": 33748
   },
+  "part_dpe": 0.5792935877681641,
   "evaluation": {
     "ventes_apprentissage": 30286,
     "ventes_test": 3462,
+    "ventes_test_dpe": 2008,
     "test_du": "2026-04-01",
     "test_au": "2026-06-30",
     "reference_mediane_commune": {
+      "ventes": 3462,
       "erreur_mediane": 0.15765463413351277,
       "a_10pct": 0.33766608896591566,
       "a_20pct": 0.598209127671866
     },
     "modes": {
       "adresse": {
+        "ventes": 3462,
         "erreur_mediane": 0.11233491061720721,
         "a_10pct": 0.45667244367417675,
         "a_20pct": 0.7255921432697863,
@@ -50,6 +54,7 @@
         }
       },
       "commune": {
+        "ventes": 3462,
         "erreur_mediane": 0.12835456582797322,
         "a_10pct": 0.4043905257076834,
         "a_20pct": 0.6730213749277874,
@@ -72,6 +77,76 @@
             "part": 0.24465626805314847,
             "erreur_mediane": 0.17612713940211625
           }
+        }
+      },
+      "adresse_dpe": {
+        "ventes": 2008,
+        "erreur_mediane": 0.09588629010775494,
+        "a_10pct": 0.5189243027888446,
+        "a_20pct": 0.8032868525896414,
+        "couverture": 0.8097609561752988,
+        "largeur_mediane": 0.4099545764236932,
+        "par_type": {
+          "appartement": 0.09825254787071608,
+          "maison": 0.09250112465510701
+        },
+        "par_niveau": {
+          "elevee": {
+            "part": 0.6987051792828686,
+            "erreur_mediane": 0.08565302519583978
+          },
+          "moyenne": {
+            "part": 0.20966135458167331,
+            "erreur_mediane": 0.12465649353094316
+          },
+          "expert": {
+            "part": 0.09163346613545817,
+            "erreur_mediane": 0.12198810733296932
+          }
+        },
+        "v1_memes_ventes": {
+          "ventes": 2008,
+          "erreur_mediane": 0.10354752493422792,
+          "a_10pct": 0.4865537848605578,
+          "a_20pct": 0.7609561752988048,
+          "largeur_mediane": 0.47696169572054403,
+          "part_elevee": 0.46215139442231074,
+          "part_expert": 0.18177290836653387
+        }
+      },
+      "commune_dpe": {
+        "ventes": 2008,
+        "erreur_mediane": 0.09935803698882423,
+        "a_10pct": 0.50199203187251,
+        "a_20pct": 0.772410358565737,
+        "couverture": 0.796812749003984,
+        "largeur_mediane": 0.42449166912642977,
+        "par_type": {
+          "appartement": 0.10607013203047252,
+          "maison": 0.08564337012435885
+        },
+        "par_niveau": {
+          "elevee": {
+            "part": 0.7425298804780877,
+            "erreur_mediane": 0.0852226436401865
+          },
+          "moyenne": {
+            "part": 0.17878486055776893,
+            "erreur_mediane": 0.1443827789667629
+          },
+          "expert": {
+            "part": 0.07868525896414343,
+            "erreur_mediane": 0.15520180376044065
+          }
+        },
+        "v1_memes_ventes": {
+          "ventes": 2008,
+          "erreur_mediane": 0.11528070287540468,
+          "a_10pct": 0.44173306772908366,
+          "a_20pct": 0.7131474103585658,
+          "largeur_mediane": 0.5586575055094645,
+          "part_elevee": 0.46215139442231074,
+          "part_expert": 0.21613545816733068
         }
       }
     }

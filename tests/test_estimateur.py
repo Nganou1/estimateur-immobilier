@@ -7,22 +7,25 @@ import pytest
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(RACINE), str(RACINE / "scripts")]
-from donnees_demo import fabriquer  # noqa: E402
+from donnees_demo import dpe_fictifs, fabriquer  # noqa: E402
 from estimateur import geocodage, usage, voisinage  # noqa: E402
 from estimateur.donnees import lire_dvf, une_ligne_par_vente  # noqa: E402
-from estimateur.modele import MODES, entrainer, estimer, evaluer, table_communes  # noqa: E402
+from estimateur.dpe import COLONNES, mots, rapprocher  # noqa: E402
+from estimateur.modele import entrainer_tout, estimer, evaluer, table_communes  # noqa: E402
 from estimateur.donnees import numero_mois  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def ventes():
-    return une_ligne_par_vente(fabriquer(1500, graine=1))[0]
+    v = une_ligne_par_vente(fabriquer(1500, graine=1))[0]
+    v[COLONNES] = dpe_fictifs(v)
+    return v
 
 
 @pytest.fixture(scope="session")
 def paquet(ventes):
     communes = table_communes(ventes)
-    return {"communes": communes, "carte": voisinage.construire_carte(ventes), "modeles": {m: entrainer(ventes, communes, m, 3) for m in MODES},
+    return {"communes": communes, "carte": voisinage.construire_carte(ventes), "modeles": entrainer_tout(ventes, communes, 3),
             "infos": {"dernier_mois": int(numero_mois(ventes["date"]).max())}}
 
 
@@ -30,7 +33,7 @@ def _lignes(*lignes):
     base = dict(id_mutation="a", date_mutation="2024-03-01", nature_mutation="Vente", valeur_fonciere=300000.0,
                 code_commune="78498", nom_commune="Poissy", id_parcelle="P1", lot1_numero=None, type_local="Maison",
                 surface_reelle_bati=100.0, nombre_pieces_principales=5, code_nature_culture="S",
-                surface_terrain=300.0, longitude=2.04, latitude=48.93)
+                surface_terrain=300.0, longitude=2.04, latitude=48.93, adresse_numero=12, adresse_nom_voie="AV DU GENERAL DE GAULLE")
     return pd.DataFrame([{**base, **l} for l in lignes])
 
 
@@ -77,6 +80,29 @@ def test_estimation_coherente(paquet, gps):
     assert r["prix_m2"] == pytest.approx(r["prix"] / 60)
 
 
+def test_v1_conservee_quand_le_dpe_est_inconnu(paquet):
+    bien = dict(code_commune="78498", maison=False, surface=60, pieces=3, longitude=2.04, latitude=48.93)
+    sans, avec = estimer(paquet, **bien), estimer(paquet, **bien, classe_energie="C", annee_construction=1990)
+    assert sans["mode"] == "adresse" and sans["prix"] == sans["prix_v1"]
+    assert avec["mode"] == "adresse_dpe" and avec["prix_v1"] == sans["prix"]
+    assert estimer(paquet, **bien, annee_construction=1990)["mode"] == "adresse_dpe"
+    with pytest.raises(ValueError):
+        estimer(paquet, **bien, classe_energie="H")
+
+
+def test_rapprochement_dpe():
+    vente = une_ligne_par_vente(_lignes({}))[0]     # maison de 100 m², vendue le 1er mars 2024
+    base = dict(date=pd.Timestamp("2024-01-10"), maison=1, code_commune="78498", surface=101.0, latitude=48.9301,
+                longitude=2.0401, numero=12.0, mots=mots("Avenue du Général de Gaulle"), classe_energie=4.0,
+                annee_construction=1970.0)
+    trouve = lambda **k: rapprocher(vente, pd.DataFrame([{**base, **k}])).iloc[0]
+    assert trouve()["classe_energie"] == 4
+    assert np.isnan(trouve(date=pd.Timestamp("2024-09-01"))["classe_energie"])   # après la vente : fuite d'information
+    assert np.isnan(trouve(surface=140.0)["classe_energie"])                     # un autre logement de l'immeuble...
+    assert trouve(surface=140.0)["annee_construction"] == 1970                   # ...mais la même année
+    assert np.isnan(trouve(numero=14.0)["annee_construction"])                   # le voisin ne compte pas
+
+
 def test_peu_de_ventes_envoie_chez_un_expert(paquet):
     p = {**paquet, "communes": paquet["communes"].assign(ventes_maison=2)}
     assert estimer(p, code_commune="78498", maison=True, surface=100, pieces=5)["fiabilite"] == "expert"
@@ -107,6 +133,8 @@ def test_evaluation_sur_le_futur(ventes):
     b = evaluer(ventes)
     assert b["test_du"] >= "2024-10-01"
     assert 0.6 < b["modes"]["adresse"]["couverture"] < 0.97
+    v2 = b["modes"]["adresse_dpe"]
+    assert v2["ventes"] == v2["v1_memes_ventes"]["ventes"] == b["ventes_test_dpe"] < b["ventes_test"]
 
 
 class _Rep:

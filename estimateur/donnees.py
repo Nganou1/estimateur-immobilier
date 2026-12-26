@@ -10,7 +10,7 @@ PRIX_M2_MIN, PRIX_M2_MAX = 1_000, 15_000
 
 COLONNES = ["id_mutation", "date_mutation", "nature_mutation", "valeur_fonciere", "code_commune", "nom_commune",
             "id_parcelle", "lot1_numero", "type_local", "surface_reelle_bati", "nombre_pieces_principales",
-            "code_nature_culture", "surface_terrain", "longitude", "latitude"]
+            "code_nature_culture", "surface_terrain", "longitude", "latitude", "adresse_numero", "adresse_nom_voie"]
 
 
 def lire_dvf(chemins) -> pd.DataFrame:
@@ -64,7 +64,7 @@ def une_ligne_par_vente(brut: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df["pieces"] = df["pieces"].fillna(0)
     df["maison"] = (df["type_local"] == "Maison").astype(int)
     colonnes = ["date", "prix", "prix_m2", "code_commune", "nom_commune", "maison", "surface", "pieces",
-                "surface_terrain", "dependance", "longitude", "latitude"]
+                "surface_terrain", "dependance", "longitude", "latitude", "adresse_numero", "adresse_nom_voie"]
     return df[colonnes].sort_values("date"), entonnoir
 
 

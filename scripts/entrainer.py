@@ -16,8 +16,12 @@ import sklearn
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 from estimateur.donnees import lire_dvf, numero_mois, une_ligne_par_vente  # noqa: E402
-from estimateur.modele import MODES, entrainer, evaluer, table_communes  # noqa: E402
+from estimateur.dpe import COLONNES, lire_dpe, rapprocher  # noqa: E402
+from estimateur.modele import entrainer_tout, evaluer, table_communes  # noqa: E402
 from estimateur.voisinage import construire_carte  # noqa: E402
+
+sys.path.insert(0, str(RACINE / "scripts"))
+from donnees_demo import dpe_fictifs  # noqa: E402
 
 
 def main():
@@ -34,21 +38,33 @@ def main():
     for etape, n in entonnoir.items():
         print(f"  {n:>8,}  {etape}".replace(",", " "))
 
+    fichier_dpe = next(iter(sorted((RACINE / "data" / "dpe").glob("*.csv*"))), None) if not a.demo else None
+    if fichier_dpe:
+        ventes[COLONNES] = rapprocher(ventes, lire_dpe(fichier_dpe))[COLONNES]
+    elif a.demo:
+        ventes[COLONNES] = dpe_fictifs(ventes)
+    else:
+        sys.exit("Aucun fichier DPE dans data/dpe. Voir la section « Données » du README.")
+    print(f"  {ventes['classe_energie'].notna().mean():.0%} des ventes reliées à leur DPE")
+
     print("Évaluation sur les 3 derniers mois…")
     bilan = evaluer(ventes)
     print(f"  médiane de commune × surface : {bilan['reference_mediane_commune']['erreur_mediane']:.1%} d'erreur médiane")
     for mode, m in bilan["modes"].items():
-        print(f"  mode {mode:<8}: {m['erreur_mediane']:.1%} d'erreur médiane, fourchette juste {m['couverture']:.0%} du temps")
+        v1 = f" (V1 sur les mêmes ventes : {m['v1_memes_ventes']['erreur_mediane']:.1%})" if "v1_memes_ventes" in m else ""
+        print(f"  {mode:<12}: {m['erreur_mediane']:.1%} d'erreur médiane sur {m['ventes']} ventes{v1}, "
+              f"fourchette juste {m['couverture']:.0%} du temps")
         for n, v in m["par_niveau"].items():
             print(f"      {n:<8} {v['part']:.0%} des biens" + (f", erreur {v['erreur_mediane']:.1%}" if v["erreur_mediane"] else ""))
 
     print("Entraînement final sur toutes les ventes…")
     communes = table_communes(ventes)
-    modeles = {mode: entrainer(ventes, communes, mode, mois_calibration=3) for mode in MODES}
+    modeles = entrainer_tout(ventes, communes, mois_calibration=3)
     infos = {"demo": a.demo, "ventes": len(ventes), "du": str(ventes["date"].min().date()),
              "au": str(ventes["date"].max().date()), "dernier_mois": int(numero_mois(ventes["date"]).max()),
              "entraine_le": str(date.today()), "scikit_learn": sklearn.__version__,
-             "python": platform.python_version(), "entonnoir": entonnoir, "evaluation": bilan}
+             "python": platform.python_version(), "entonnoir": entonnoir,
+             "part_dpe": float(ventes["classe_energie"].notna().mean()), "evaluation": bilan}
 
     sortie = RACINE / ("modele_demo" if a.demo else "modele")
     sortie.mkdir(parents=True, exist_ok=True)

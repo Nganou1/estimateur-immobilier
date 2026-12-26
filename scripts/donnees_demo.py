@@ -28,7 +28,7 @@ def fabriquer(n=5000, graine=0) -> pd.DataFrame:
         prix = round(max(pm2, 1300) * surface * rng.lognormal(0, 0.16), -2)
         base = dict(id_mutation=f"2024-{i}", nature_mutation="Vente", valeur_fonciere=prix, code_commune=code,
                     date_mutation=str((pd.Timestamp("2024-01-02") + pd.Timedelta(days=int(rng.integers(0, 364)))).date()),
-                    nom_commune=nom, id_parcelle=f"{code}000AB{i:04d}", longitude=lon, latitude=lat)
+                    nom_commune=nom, adresse_numero=1 + i % 80, adresse_nom_voie="RUE FICTIVE", id_parcelle=f"{code}000AB{i:04d}", longitude=lon, latitude=lat)
         logement = dict(base, type_local="Maison" if maison else "Appartement", surface_reelle_bati=surface,
                         lot1_numero=None if maison else str(i % 90 + 1), nombre_pieces_principales=max(1, round(surface / 22)),
                         code_nature_culture="S" if maison else None,
@@ -41,6 +41,14 @@ def fabriquer(n=5000, graine=0) -> pd.DataFrame:
         if rng.random() < .03:              # vente mixte, à écarter
             lignes.append(dict(base, type_local="Local industriel. commercial ou assimilé", surface_reelle_bati=80.0))
     return pd.DataFrame(lignes)
+
+
+def dpe_fictifs(ventes, graine=0) -> np.ndarray:
+    """Classe énergie et année inventées, connues pour six ventes sur dix."""
+    rng = np.random.default_rng(graine)
+    v = np.c_[rng.integers(1, 8, len(ventes)), rng.integers(1900, 2024, len(ventes))].astype(float)
+    v[rng.random(len(ventes)) > .6] = np.nan
+    return v
 
 
 if __name__ == "__main__":

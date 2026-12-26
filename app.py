@@ -8,6 +8,7 @@ import streamlit as st
 
 from estimateur import usage
 from estimateur.donnees import SURFACE_MAX, SURFACE_MIN
+from estimateur.dpe import CLASSES
 from estimateur.geocodage import GeocodageIndisponible, chercher_adresse
 from estimateur.modele import estimer
 
@@ -90,6 +91,13 @@ with onglet_estimer:
     terrain = st.number_input("Surface du terrain (m²)", 0, 20000, 300, step=50) if maison else 0
     dependance = st.checkbox("Avec garage, cave, parking ou autre dépendance")
 
+    st.markdown("**Diagnostic énergétique (facultatif, estimation plus précise)**")
+    g, d = st.columns(2)
+    classe = g.selectbox("Classe énergie (DPE)", list(CLASSES), index=None, placeholder="Je ne sais pas",
+                         help="La lettre de A à G, obligatoire sur toutes les annonces de vente.")
+    annee = d.number_input("Année de construction", 1600, date.today().year, None, placeholder="Je ne sais pas",
+                           help="Même approximative. Elle figure sur le diagnostic.")
+
     if st.button("Estimer le prix", type="primary", width="stretch"):
         st.session_state.pop("resultat", None)
         if code is None:
@@ -105,14 +113,16 @@ with onglet_estimer:
                 except GeocodageIndisponible:
                     note = "Le service d'adresses ne répond pas : l'estimation porte sur la commune entière."
             r = estimer(paquet, code_commune=code, maison=maison, surface=surface, pieces=pieces, terrain=terrain,
-                        dependance=dependance, longitude=lieu and lieu["longitude"], latitude=lieu and lieu["latitude"])
+                        dependance=dependance, longitude=lieu and lieu["longitude"], latitude=lieu and lieu["latitude"],
+                        classe_energie=classe, annee_construction=annee)
             try:
                 usage.enregistrer(st.session_state["session"], type_bien.lower(), r["mode"], r["fiabilite"])
             except Exception:  # le compteur ne doit jamais bloquer une estimation
                 pass
             st.session_state["resultat"] = {
                 **r, "note": note, "lieu": lieu["libelle"] if lieu else communes.loc[code, "nom_commune"],
-                "bien": f"{type_bien} de {surface} m², {pieces} pièce{'s' if pieces > 1 else ''}"}
+                "bien": f"{type_bien} de {surface} m², {pieces} pièce{'s' if pieces > 1 else ''}",
+                "dpe": ", ".join(x for x in (classe and f"classe {classe}", annee and f"construit en {annee}") if x)}
 
     r = st.session_state.get("resultat")
     if r:
@@ -122,7 +132,7 @@ with onglet_estimer:
         position = 100 * (r["prix"] - r["bas"]) / (r["haut"] - r["bas"])
         # le libellé d'adresse vient d'un service externe : affiché en texte simple, hors du HTML
         st.subheader(r["bien"])
-        st.text(r["lieu"])
+        st.text(r["lieu"] + (f" · {r['dpe']}" if r["dpe"] else ""))
         st.markdown(f"""<div class="carte">
 <div class="prix">{euros(r['prix'])}</div>
 <div class="sous">soit {euros(r['prix_m2'], 10)} par m², au niveau de prix de {jour(infos['au'])}</div>
@@ -140,30 +150,51 @@ with onglet_estimer:
                      .replace("%", "\u00a0%"))
         else:
             st.write("**Repère local :** trop peu de ventes récentes de ce type dans la commune pour donner un prix médian.")
-        if r["mode"] == "commune" and not r["note"]:
-            st.caption("Ajoutez l'adresse pour une estimation à l'échelle du quartier.")
+        if r["dpe"]:
+            ecart = r["prix"] - r["prix_v1"]
+            effet = "aucune différence" if abs(ecart) < 1000 else f"{euros(abs(ecart))} de {'plus' if ecart > 0 else 'moins'}"
+            st.write(f"**Apport du diagnostic :** sans la classe énergie ni l'année, l'estimation aurait été de "
+                     f"{euros(r['prix_v1'])}. Avec : {effet}.")
+        conseils = []
+        if r["mode"].startswith("commune") and not r["note"]:
+            conseils.append("l'adresse")
+        if not r["dpe"]:
+            conseils.append("la classe énergie et l'année de construction")
+        if conseils:
+            st.caption(f"Pour une estimation plus précise, ajoutez {' et '.join(conseils) if len(conseils) == 1 else ', puis '.join(conseils)}.")
         st.caption("Estimation statistique, sans visite du bien. Elle ne remplace pas une expertise.")
 
 with onglet_methode:
     ev = infos["evaluation"]
-    adr, com = ev["modes"]["adresse"], ev["modes"]["commune"]
+    modes, ref = ev["modes"], ev["reference_mediane_commune"]
+    v2, v1 = modes["adresse_dpe"], modes["adresse_dpe"]["v1_memes_ventes"]
     nb = lambda n: f"{n:,}".replace(",", "\u202f")
     st.markdown(f"""
 #### Les données
-{nb(infos['ventes'])} ventes de logements dans les Yvelines, {depuis(infos['du'])} à {jour(infos['au'])}, issues des
-Demandes de valeurs foncières (DGFiP, version géolocalisée d'Etalab, Licence Ouverte). Les ventes de plusieurs biens
-à la fois et les logements neufs sont écartés.
+- {nb(infos['ventes'])} ventes de logements dans les Yvelines, {depuis(infos['du'])} à {jour(infos['au'])} : Demandes de
+  valeurs foncières (DGFiP, version géolocalisée d'Etalab, Licence Ouverte). Les ventes de plusieurs biens à la fois et
+  les logements neufs sont écartés.
+- Les diagnostics de performance énergétique publics de l'ADEME. {infos['part_dpe']:.0%} des ventes ont été reliées à
+  leur diagnostic, par l'adresse et la surface, en ne gardant que ceux établis avant la vente ou dans les jours suivants.
 
 #### La méthode
 1. Un modèle (*gradient boosting*) apprend le prix au m² selon le lieu, la surface, les pièces, le terrain et la date.
    Avec l'adresse, il s'appuie aussi sur le prix des ventes les plus proches, toujours regroupées par 15 au moins.
-2. Deux autres modèles donnent le bas et le haut de la fourchette, corrigés sur des ventes récentes.
-3. Un dernier modèle apprend dans quels cas le premier se trompe : c'est le niveau de fiabilité.
+2. Si vous donnez la classe énergie ou l'année de construction, une seconde version du modèle les prend en compte.
+3. Deux autres modèles donnent le bas et le haut de la fourchette, corrigés sur des ventes récentes.
+4. Un dernier modèle apprend dans quels cas le premier se trompe : c'est le niveau de fiabilité.
 
-#### L'erreur mesurée
-Testé sur {nb(ev['ventes_test'])} ventes {depuis(ev['test_du'])} à {jour(ev['test_au'])}, que le modèle n'avait jamais vues.
-""")
-    ref = ev["reference_mediane_commune"]
+#### Ce que change le diagnostic
+Comparaison sur les {nb(v2['ventes'])} mêmes ventes, {depuis(ev['test_du'])} à {jour(ev['test_au'])}, jamais vues par le
+modèle.
+""".replace("%", "\u00a0%").replace(" \u00a0%", "\u00a0%"))
+    st.table({"": ["Erreur médiane", "Biens estimés à ±10 %", "Biens estimés à ±20 %", "Largeur de la fourchette",
+                   "Biens en fiabilité élevée"],
+              "V1, adresse": [pct(v1[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "largeur_mediane", "part_elevee")],
+              "V2, adresse et DPE": [pct(v2[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "largeur_mediane")]
+              + [pct(v2["par_niveau"]["elevee"]["part"])]})
+    st.markdown(f"#### Sans diagnostic\nMesuré sur les {nb(ev['ventes_test'])} ventes de la même période.")
+    adr, com = modes["adresse"], modes["commune"]
     st.table({"": ["Erreur médiane", "Biens estimés à ±10 %", "Biens estimés à ±20 %", "Vrai prix dans la fourchette"],
               "Avec l'adresse": [pct(adr[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "couverture")],
               "Commune seule": [pct(com[k]) for k in ("erreur_mediane", "a_10pct", "a_20pct", "couverture")],
@@ -173,12 +204,13 @@ Testé sur {nb(ev['ventes_test'])} ventes {depuis(ev['test_du'])} à {jour(ev['t
                f"{pct(adr['erreur_mediane'])} du vrai prix.")
     st.markdown(f"""
 #### Les limites
-- L'état du bien, l'étage, le DPE, la vue et les travaux ne figurent pas dans les données : ils expliquent une bonne
-  partie de l'erreur.
+- L'état intérieur, l'étage, la vue et les travaux ne figurent pas dans les données : ils expliquent une bonne partie de
+  l'erreur.
 - Les prix sont ceux de {jour(infos['au'])}, dernière période connue.
 - Les biens rares (très grandes maisons, communes avec peu de ventes) sont mal estimés.
+- L'écart de prix lié au diagnostic est une observation, pas une promesse de plus-value après travaux.
 
 #### Vos données
-L'adresse sert uniquement à situer le bien et n'est pas conservée. L'application compte les estimations et les visites (type de bien et
-niveau de fiabilité), sans adresse, sans prix et sans identité.
+L'adresse sert uniquement à situer le bien et n'est pas conservée. L'application compte les estimations et les visites
+(type de bien et niveau de fiabilité), sans adresse, sans prix et sans identité.
 """)

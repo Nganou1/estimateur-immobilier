@@ -3,10 +3,12 @@
 Une application web qui estime le prix d'un logement en 30 secondes, avec une fourchette et un avis sur la confiance à
 lui accorder.
 
-> **Démo en ligne :** https://estimateur-yvelines.streamlit.app/ · **Vidéo de la V1 (1 min 47) :** [YouTube](https://youtu.be/Jphula5NCfE)
-> ou [docs/demo-estimateur-immobilier-voix.mp4](docs/demo-estimateur-immobilier-voix.mp4)
+> **Application en ligne :** https://estimateur-yvelines.streamlit.app/
+>
+> **Vidéos commentées :** [de la V1 à la V2 (1 min 25)](docs/demo-estimateur-immobilier-V2.mp4) ·
+> V1 (1 min 47) sur [YouTube](https://youtu.be/Jphula5NCfE) ou [ici](docs/demo-estimateur-immobilier-voix.mp4)
 
-[![Démonstration : une estimation fiable, puis un bien à faire vérifier par un expert](docs/apercu.gif)](docs/demo-estimateur-immobilier-voix.mp4)
+[![Démonstration : deux appartements de même adresse et de même surface, que la V2 sait distinguer grâce au diagnostic énergétique](docs/apercu.gif)](docs/demo-estimateur-immobilier-V2.mp4)
 
 **Le problème.** Un prix estimé, seul, ne dit pas s'il est fiable. Un conseiller bancaire qui
 valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.

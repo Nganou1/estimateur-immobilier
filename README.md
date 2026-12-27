@@ -5,10 +5,10 @@ lui accorder.
 
 > **Application en ligne :** https://estimateur-yvelines.streamlit.app/
 >
-> **Vidéos commentées :** [de la V1 à la V2 (1 min 25)](docs/demo-estimateur-immobilier-V2.mp4) ·
-> V1 (1 min 47) sur [YouTube](https://youtu.be/Jphula5NCfE) ou [ici](docs/demo-estimateur-immobilier-voix.mp4)
+> **Vidéos commentées sur YouTube :** [de la V1 à la V2 (1 min 25)](https://youtu.be/1KKBV_zNc1U) ·
+> [la V1 (1 min 47)](https://youtu.be/Jphula5NCfE). Les fichiers sont aussi dans [`docs/`](docs).
 
-[![Démonstration : deux appartements de même adresse et de même surface, que la V2 sait distinguer grâce au diagnostic énergétique](docs/apercu.gif)](docs/demo-estimateur-immobilier-V2.mp4)
+[![Démonstration : deux appartements de même adresse et de même surface, que la V2 sait distinguer grâce au diagnostic énergétique](docs/apercu.gif)](https://youtu.be/1KKBV_zNc1U)
 
 **Le problème.** Un prix estimé, seul, ne dit pas s'il est fiable. Un conseiller bancaire qui
 valorise une garantie, ou un particulier qui vend, ne sait pas quand se méfier.

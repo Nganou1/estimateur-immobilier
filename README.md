@@ -1,3 +1,14 @@
+<p align="center"><img src="docs/banner.png" alt="Estimateur immobilier des Yvelines" width="100%"></p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-0B1A4A?style=flat-square&logo=python&logoColor=white">
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-0B1A4A?style=flat-square&logo=scikitlearn&logoColor=white">
+  <img alt="pandas" src="https://img.shields.io/badge/pandas-0B1A4A?style=flat-square&logo=pandas&logoColor=white">
+  <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-0B1A4A?style=flat-square&logo=streamlit&logoColor=white">
+  <img alt="pytest" src="https://img.shields.io/badge/pytest-0B1A4A?style=flat-square&logo=pytest&logoColor=white">
+  <img alt="Données réelles" src="https://img.shields.io/badge/Donn%C3%A9es%20r%C3%A9elles-0B1A4A?style=flat-square">
+</p>
+
 # Estimateur immobilier des Yvelines
 
 Une application web qui estime le prix d'un logement en 30 secondes, avec une fourchette et un avis sur la confiance à
@@ -140,3 +151,13 @@ moyennes de quartier qui combinent chacune au moins 15 ventes.
 - L'écart de prix lié au DPE est une observation, pas une promesse de plus-value après travaux.
 - Le compteur est un fichier local : sur un hébergement gratuit, il est remis à zéro à chaque redémarrage. Un stockage
   externe est nécessaire pour un suivi durable.
+
+---
+
+### Autres projets
+
+| [**Groupe Orvane**](https://github.com/Nganou1/orvane-powerbi) | [**Horizon_Contrat**](https://github.com/Nganou1/horizon-contrat-excel) | [**Process mining achats**](https://github.com/Nganou1/process-mining-achats) | [**Projets IA & ML**](https://github.com/Nganou1/projets-ia) |
+|---|---|---|---|
+| Power BI · 143 mesures DAX · RLS | Excel expert · Power Pivot · VBA | Python · PM4Py · audit SI | Python · machine learning · deep learning |
+
+[Tous mes dépôts](https://github.com/Nganou1?tab=repositories) · [LinkedIn](https://www.linkedin.com/in/franck-nankeng-51b43b297/)
